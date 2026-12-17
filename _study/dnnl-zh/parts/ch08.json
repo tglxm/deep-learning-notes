@@ -1,0 +1,37 @@
+{
+  "id": "08",
+  "title": "第 10 章 高效 Attention：从 IO 瓶颈到 FlashAttention",
+  "category": "性能优化",
+  "summary": "换一个视角看 attention：先引入算术强度（FLOPs / Bytes）与 GPU 的存储层级，说明为什么 GEMM 天生 compute-bound，而 softmax、mask、norm 这类逐元素算子天然 memory-bound。标准 attention 的问题不在两次大矩阵乘法，而在它必须显式写出 N×N 的分数矩阵 S 和概率矩阵 P，再反复读写 HBM；序列越长，IO 越失控。FlashAttention v1 的思路是把 Q 分块搬进 SRAM，一边扫描 K/V 一边用 online softmax 增量更新输出，从而完全不落地 N×N 中间矩阵，并用重算代替保存来做反向；代价是更复杂的 kernel，收益是显存从 O(N²) 降到 O(N)。",
+  "key_points": [
+    "算术强度决定算子受算力还是带宽限制，这是判断瓶颈的第一把尺子。",
+    "GPU 内存分层（HBM / SRAM / 寄存器）差异巨大，数据搬运往往比计算更贵。",
+    "标准 attention 要落地 S 和 P 两个 N×N 矩阵，长序列下 IO 成为真正瓶颈。",
+    "online softmax 允许分块计算并随时重标定，保证分块结果与整体 softmax 等价。",
+    "FlashAttention 不改变数学结果，只改变执行顺序：tiling + 重算。",
+    "它以反向重算换掉保存的中间量，显存从 O(N²) 降到 O(N)，速度也更快。"
+  ],
+  "quotes": [
+    "标准 attention 虽然包含两次大矩阵乘法，但它的瓶颈往往不在算力，而在 IO。"
+  ],
+  "practice": "遇到“显存随序列长度爆炸”的问题，先判断是参数、激活还是 attention 中间矩阵，再决定用 SDPA、FlashAttention 还是分块重算。",
+  "quiz": [
+    {
+      "type": "choice",
+      "q": "标准 attention 在长序列下变慢的主要原因是？",
+      "options": [
+        "两次矩阵乘法的 FLOPs 太高",
+        "需要反复读写 N×N 的中间矩阵，受 HBM 带宽限制",
+        "softmax 的数值不稳定",
+        "多头数量太多"
+      ],
+      "answer": 1,
+      "explain": "FLOPs 并不算离谱，但与 N² 成正比的数据搬运让算术强度随 N 增大反而下降。"
+    },
+    {
+      "type": "reveal",
+      "q": "FlashAttention 为什么能在不改变结果的前提下省显存？",
+      "a": "它把 Q/K/V 分块载入片上 SRAM，用 online softmax 边扫描边更新输出，从不把完整的 N×N 分数和概率矩阵写回 HBM；反向传播时重算中间量而不是保存它们。"
+    }
+  ]
+}

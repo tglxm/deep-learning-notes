@@ -233,3 +233,12 @@ _freeze/
 
 # Jupyter Cache
 .jupyter_cache/
+
+# Agent workspace / project memory
+.workbuddy/
+
+# Study / notebook build artifacts generated from zh sources
+_study/_blocks_index.json
+_study/dnnl-zh/sources/
+_study/dnnl-zh/study_data.json
+_study/dnnl-zh/study_site/

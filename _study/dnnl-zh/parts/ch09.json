@@ -1,0 +1,49 @@
+{
+  "id": "09",
+  "title": "第 11 章 从零实现 GPT-2",
+  "category": "LLM 实践",
+  "summary": "先明确语言模型在学什么：把同一条 token 序列错开一位当作输入与标签，用 cross entropy 在 B×T 个位置同时做 next-token prediction，因此训练可以并行、生成只能逐步。接着用 causal self-attention + MLP + LayerNorm + residual 拼出 GPT block，再配 embedding 与词表投影得到 MiniGPT。补齐两端：tokenizer 从字符级走到词级再到 byte-level BPE，说明为什么子词方案成为主流；embedding 与 LM head 共用同一张词表向量表（weight tying）能省下大量参数。然后在 TinyStories 上训练并生成故事，讲清 temperature、top-k、top-p 的作用，最后指出 GPT-2 与 MiniGPT 结构相同，差别只在规模、初始化和残差缩放。",
+  "key_points": [
+    "链式法则把整句概率拆成每步条件概率，训练样本只是同一条序列的两种错位。",
+    "causal mask 让所有位置一次前向并行训练，而推理时每步只取最后一个位置的 logits。",
+    "tokenizer 决定模型预测的粒度：字符太碎、词太稀疏、BPE 折中。",
+    "weight tying 让输入 embedding 与输出 LM head 共享参数，小模型省得尤其明显。",
+    "temperature 调分布陡峭度，top-k 与 top-p 截断长尾，控制生成多样性与稳定性。",
+    "GPT-2 不是新结构，而是同架构的更大配置 + 大规模预训练 + 残差缩放初始化。"
+  ],
+  "quotes": [
+    "MiniGPT 和 GPT-2 使用的是同一种 decoder-only Transformer 架构。"
+  ],
+  "practice": "自己训练小 GPT 时，先固定 tokenizer 与数据管线，再调模型尺寸；生成效果的锅往往在数据与解码参数，而不在模型结构。",
+  "quiz": [
+    {
+      "type": "choice",
+      "q": "训练语言模型时 input_ids 与 labels 的关系是？",
+      "options": [
+        "完全相同",
+        "labels 是 input_ids 右移一位，即同一条序列错开一个 token",
+        "labels 是 input_ids 的逆序",
+        "labels 是人工标注的类别标签"
+      ],
+      "answer": 1,
+      "explain": "每个位置都要预测下一个 token，因此标签就是输入序列向前错一位，末尾补上终止符。"
+    },
+    {
+      "type": "choice",
+      "q": "weight tying 指的是？",
+      "options": [
+        "把多个 head 的权重绑定在一起",
+        "token embedding 与 LM head 共用同一张词表向量表",
+        "固定位置编码不参与训练",
+        "让所有层的 LayerNorm 共享参数"
+      ],
+      "answer": 1,
+      "explain": "词表向量表形状为 (V, D)，输入端与输出端语义对称，共享可省 V×D 参数并常有正则效果。"
+    },
+    {
+      "type": "reveal",
+      "q": "temperature 调小到接近 0 时，生成会变成什么？",
+      "a": "分布被极度尖锐化，等价于贪心解码：每步都取概率最高的 token，输出更确定、更保守，也更容易重复。"
+    }
+  ]
+}

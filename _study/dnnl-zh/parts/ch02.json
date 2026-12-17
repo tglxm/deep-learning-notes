@@ -1,0 +1,49 @@
+{
+  "id": "02",
+  "title": "第 2 章 PyTorch 入门",
+  "category": "基础",
+  "summary": "把第 1 章的概念落到 PyTorch 代码上：autograd 不是符号求导，而是前向时动态记账、backward 时沿图反传，非标量输出要自己给上游梯度，高阶导数需要 create_graph。接着补齐一个训练脚本的全部零件：用 no_grad / inference_mode 控制是否记录计算图；用 Dataset + DataLoader（collate_fn、num_workers、pin_memory）组织数据；用 nn.Module 管理 Parameter、Buffer、子模块与 state_dict；用优化器负责 zero_grad、参数组和状态；最后串成可复用的训练模板，并说明为什么 checkpoint 必须同时保存优化器状态才能续训。",
+  "key_points": [
+    "PyTorch 的计算图在运行时生成，反向传播是靠算子记录的 backward 函数完成的。",
+    "requires_grad 决定张量能否被追踪，no_grad / inference_mode 决定这段计算是否记账。",
+    "Dataset 定义单个样本，DataLoader 负责 batch、并行加载与内存锁定。",
+    "nn.Module 管理参数、缓冲区、子模块和 state_dict，train()/eval() 切换行为。",
+    "梯度默认累加，所以常规训练要 zero_grad；不清空即可实现梯度累积。",
+    "续训需要保存 epoch、模型、优化器乃至 scheduler 的状态，只存权重只能推理。"
+  ],
+  "quotes": [
+    "前向传播时，PyTorch 会一边计算结果，一边动态记录计算图"
+  ],
+  "practice": "把一个随手写的训练脚本重构成 train_one_epoch + evaluate + checkpoint 三段式模板，之后所有实验直接复用。",
+  "quiz": [
+    {
+      "type": "choice",
+      "q": "对非标量输出直接调用 backward() 会报错，最合适的处理方式是？",
+      "options": [
+        "先把输出 .sum() 或其他方式规约成标量，或给 backward 传入上游梯度",
+        "先调用 optimizer.step() 再 backward",
+        "把 requires_grad 设为 False",
+        "改成 inference_mode 下运行"
+      ],
+      "answer": 0,
+      "explain": "backward 需要知道从输出往回传的初始梯度，标量默认为 1，非标量必须显式给出或先规约。"
+    },
+    {
+      "type": "choice",
+      "q": "验证阶段用 no_grad() 或 inference_mode() 的主要收益是？",
+      "options": [
+        "提高模型精度",
+        "不再保存反向所需的中间结果，省显存和时间",
+        "自动切换模型到 eval 模式",
+        "让优化器停止更新参数"
+      ],
+      "answer": 1,
+      "explain": "是否记录计算图与 train/eval 模式是两件事，后者要自己调用 model.eval()。"
+    },
+    {
+      "type": "reveal",
+      "q": "为什么训练中断后只加载模型权重往往不够？",
+      "a": "Adam 等优化器自己维护一阶矩、二阶矩等状态，SGD 有 momentum buffer；只恢复权重会让优化器从零状态重启，损失曲线出现明显跳变。"
+    }
+  ]
+}

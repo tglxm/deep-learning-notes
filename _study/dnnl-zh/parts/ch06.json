@@ -1,0 +1,45 @@
+{
+  "id": "06",
+  "title": "第 6 章 正则化与归一化",
+  "category": "视觉",
+  "summary": "把深层网络的两类麻烦分开：泛化（训练损失低不代表学会）与优化稳定性（特征尺度逐层漂移）。正则化一侧讲 Dropout：训练时随机置零激活、用 inverted dropout 除以保留概率使期望不变，因此推理时只需关掉、无需缩放。归一化一侧则把 BatchNorm、LayerNorm、InstanceNorm、GroupNorm、RMSNorm 放在同一张表里比较——它们的公式几乎一样，真正的区别是“哪些元素被放在一起统计”：BN 跨样本按通道统计并维护 running stats，LN 在单样本特征内部统计，IN 固定样本和通道只看空间，GN 先分组再统计，RMSNorm 干脆不减均值只除均方根，这也是现代 LLM 偏爱它的原因。",
+  "key_points": [
+    "正则化管泛化，归一化管优化稳定性，两者目标不同不能混用。",
+    "Dropout 用 inverted dropout 保证训练与推理的输出期望一致。",
+    "BatchNorm 依赖 batch 统计量，推理时改用 running mean/var，因此小 batch 会不稳。",
+    "LayerNorm 不依赖 batch，适合变长序列，是 Transformer 的默认选择。",
+    "InstanceNorm 逐样本逐通道、GroupNorm 组内共享统计量，都不依赖 batch size。",
+    "RMSNorm 只做尺度归一化，不减均值、无 running stats，计算更省。",
+    "归一化方法的选择本质上是在选“统计集合”，而非换公式。"
+  ],
+  "quotes": [
+    "模型可能只是记住了训练数据中的细节，甚至把噪声也学了进去。"
+  ],
+  "practice": "CNN 大 batch 用 BatchNorm；Transformer / 变长序列用 LayerNorm 或 RMSNorm；batch 很小或检测分割任务优先 GroupNorm。",
+  "quiz": [
+    {
+      "type": "choice",
+      "q": "PyTorch 的 dropout 为什么把保留的激活除以 (1−p)？",
+      "options": [
+        "为了让训练损失更小",
+        "为了让训练输出的期望与原始输入一致，推理时可直接关闭",
+        "为了防止梯度爆炸",
+        "为了让被丢弃位置梯度为 0"
+      ],
+      "answer": 1,
+      "explain": "这是 inverted dropout；若不在训练时缩放，就得在推理时缩放，容易漏写。"
+    },
+    {
+      "type": "choice",
+      "q": "对形状 (N, C, H, W) 的特征，BatchNorm2d 在哪些维度上统计均值方差？",
+      "options": ["N, H, W", "H, W", "C, H, W", "N, C"],
+      "answer": 0,
+      "explain": "保留通道维 C，把同一通道在所有样本和所有空间位置上的值放在一起统计。"
+    },
+    {
+      "type": "reveal",
+      "q": "为什么 Transformer 用 LayerNorm 而不是 BatchNorm？",
+      "a": "序列长度和 padding 各不相同，推理时 batch 可能只有 1，BatchNorm 的批统计量会不稳定且让样本互相影响；LayerNorm 在单个样本内部统计，行为与 batch 无关。"
+    }
+  ]
+}

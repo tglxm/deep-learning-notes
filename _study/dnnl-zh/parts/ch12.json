@@ -1,0 +1,32 @@
+{
+  "id": "12",
+  "title": "第 18 章 vLLM 入门",
+  "category": "推理系统",
+  "summary": "用一个具体实现回答第 16 章留下的工程问题：当多个用户同时发请求，谁接收、谁排班、谁管显存、谁把结果送回。vLLM 区分 offline inference（批量跑完就结束）与 online serving（常驻服务）；V1 架构把执行路径切成 API server → EngineCore → Scheduler → Worker → Output，EngineCore 每一轮完成“接收新请求、调度本轮 token、执行 forward、处理完成与抢占、返回结果”。一个 request 从进入排队、prefill 建立 KV cache、多轮 decode 到结束释放，全程都在这个循环里推进。最后一节演示真正起一个 vLLM server，并从使用接口过渡到读源码的路径。",
+  "key_points": [
+    "生成不再是单次函数调用，而是需要持续调度、执行与状态管理的请求集合。",
+    "offline inference 追求吞吐，online serving 要兼顾延迟与并发。",
+    "V1 主链路：EngineCore 调度，Scheduler 决定本轮跑什么，Worker 执行，Output 回收。",
+    "每轮都可能有新请求进入、旧请求完成或被抢占，调度的输入是动态的。",
+    "prefill 与 decode 的计算特征不同，混批与 chunked prefill 是常见权衡。",
+    "从 API 使用到读源码的路径：先跑通 server，再顺着 EngineCore 的 step 追一条请求。"
+  ],
+  "quotes": [
+    "生成不再只是一个独立的函数调用，而是一组需要持续调度、执行和管理状态的请求。"
+  ],
+  "practice": "读 vLLM 源码从 EngineCore 的 step 函数入手，只盯一条 request 的状态流转，比按目录顺序读快得多。",
+  "quiz": [
+    {
+      "type": "choice",
+      "q": "在 vLLM V1 的主执行路径中，决定这一轮哪些 token 进入 GPU 的组件是？",
+      "options": ["API server", "Scheduler", "Worker", "Tokenizer"],
+      "answer": 1,
+      "explain": "Scheduler 产出本轮的调度计划（哪些请求、多少 token、KV cache 如何分配），Worker 才执行 forward。"
+    },
+    {
+      "type": "reveal",
+      "q": "offline inference 与 online serving 的核心区别是什么？",
+      "a": "offline 是给定一批 prompt 跑完即止，优化目标是总吞吐；online 是常驻服务，请求随时到达，还要考虑首 token 延迟、排队与显存抢占。"
+    }
+  ]
+}

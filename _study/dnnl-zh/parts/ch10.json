@@ -1,0 +1,50 @@
+{
+  "id": "10",
+  "title": "第 12 章 大模型训练工程",
+  "category": "训练工程",
+  "summary": "以“显存账本”开场：一个 BF16 参数背后还有梯度、Adam 一二阶矩和 FP32 主权重，7B 模型单是模型状态就远超一张卡的容量，此外还有随 batch 与序列长度增长的 activation，以及算不准的运行时内存。接着建立性能分析工具链：用 FLOPs、Bytes 与算术强度画出 roofline，判断算子偏计算还是偏带宽；用 step time、CUDA Event、torch.profiler 和 timeline 找出真正的瓶颈。然后逐一拿出手段：autocast + loss scaling、gradient accumulation（含 token-level loss 的正确归一化）、activation checkpointing（重算换显存）、SDPA / FlexAttention / HF kernels、必要时写 Triton kernel，最后进入 DDP、ZeRO、FSDP 的分布式状态分片与分布式 checkpoint 恢复。",
+  "key_points": [
+    "训练显存 = 模型状态 + 激活 + 运行时开销，模型状态按每参数十余字节估算。",
+    "roofline 只能给出性能假设，结论必须回到 profiling 验证。",
+    "CUDA 异步执行，计时必须同步或用 Event，否则只测到 kernel launch。",
+    "FP16 要 loss scaling，BF16 动态范围接近 FP32，通常无需缩放。",
+    "梯度累积省激活显存但不省计算，token-level loss 需按 token 数正确归一化。",
+    "checkpointing 用一次额外前向换掉大部分激活存储，粒度不是越细越好。",
+    "DDP 复制状态换吞吐，ZeRO/FSDP 分片状态换容量，checkpoint 也要跟着分布式化。"
+  ],
+  "quotes": [
+    "Gradient accumulation 解决了显存问题，但它不是免费的。"
+  ],
+  "practice": "遇到 OOM 按顺序查：先算模型状态是否装得下，再看 activation 峰值，最后才考虑分布式；优化前先 profiling 定位，优化后回到同一指标复测。",
+  "quiz": [
+    {
+      "type": "choice",
+      "q": "BF16 混合精度训练通常不需要 GradScaler，主要原因是？",
+      "options": [
+        "BF16 的尾数精度比 FP16 更高",
+        "BF16 的指数位与 FP32 相同，动态范围足够，不易 underflow",
+        "BF16 计算不产生梯度",
+        "PyTorch 不支持 BF16 的 scaler"
+      ],
+      "answer": 1,
+      "explain": "FP16 指数位少、易下溢，才需要先放大 loss；BF16 牺牲尾数换动态范围，训练更稳。"
+    },
+    {
+      "type": "choice",
+      "q": "activation checkpointing 的本质是？",
+      "options": [
+        "把激活存到 CPU 内存",
+        "丢弃部分激活，反向时重新做一次前向把它算出来",
+        "降低模型参数量",
+        "用低精度保存激活"
+      ],
+      "answer": 1,
+      "explain": "用额外计算换显存，因此训练会变慢，通常只在显存瓶颈时使用。"
+    },
+    {
+      "type": "reveal",
+      "q": "梯度累积能让 effective batch 变大，为什么吞吐反而可能下降？",
+      "a": "forward/backward 的总计算量没有减少，而 micro-batch 变小会让矩阵规模变小、GPU 利用率降低，同时多出的 kernel launch 与调度开销也会摊薄收益。"
+    }
+  ]
+}

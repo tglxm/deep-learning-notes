@@ -1,0 +1,462 @@
+{
+  "book_title": "深度学习笔记（dnnl）",
+  "author": "jshn9515 / Datawhale",
+  "chapters": [
+    {
+      "id": "01",
+      "title": "第 1 章 引言：从函数拟合到神经网络",
+      "folder": "ch1-introduction",
+      "chars": 35622,
+      "sections": [
+        {
+          "title": "1.1 神经网络：一个可学习的函数",
+          "chars": 6072
+        },
+        {
+          "title": "1.2 损失函数：模型如何知道自己错了多少",
+          "chars": 6079
+        },
+        {
+          "title": "1.3 前向传播、反向传播与计算图",
+          "chars": 9492
+        },
+        {
+          "title": "1.4 梯度下降：从梯度到参数更新",
+          "chars": 5173
+        },
+        {
+          "title": "1.5 为什么神经网络能够被训练：高维空间中的优化直觉",
+          "chars": 7268
+        },
+        {
+          "title": "1.6 Chapter 1 练习题：深度学习简介",
+          "chars": 1375
+        }
+      ],
+      "source": "sources/ch01.md",
+      "digest": "sources/ch01.digest.md"
+    },
+    {
+      "id": "02",
+      "title": "第 2 章 PyTorch 入门",
+      "folder": "ch2-pytorch-introduction",
+      "chars": 94700,
+      "sections": [
+        {
+          "title": "2.1 PyTorch 中的自动微分：从前向计算到反向传播",
+          "chars": 11052
+        },
+        {
+          "title": "2.2 PyTorch 中的梯度模式：控制计算图的记录",
+          "chars": 7538
+        },
+        {
+          "title": "2.3 PyTorch 中的数据加载：Dataset、DataLoader 与批处理",
+          "chars": 15680
+        },
+        {
+          "title": "2.4 PyTorch 中的 nn.Module：组织模型、参数与状态",
+          "chars": 23284
+        },
+        {
+          "title": "2.5 PyTorch 中的优化器：从手动更新到参数组与状态管理",
+          "chars": 11944
+        },
+        {
+          "title": "2.6 PyTorch 中的训练循环：把数据、模型和优化器连接起来",
+          "chars": 10989
+        },
+        {
+          "title": "2.7 PyTorch 中的 Checkpoint：中断训练后如何继续",
+          "chars": 11578
+        },
+        {
+          "title": "2.8 Chapter 2 练习题： PyTorch 基础与训练流程",
+          "chars": 2314
+        }
+      ],
+      "source": "sources/ch02.md",
+      "digest": "sources/ch02.digest.md"
+    },
+    {
+      "id": "03",
+      "title": "第 3 章 多层感知机",
+      "folder": "ch3-multi-layer-perceptron",
+      "chars": 79644,
+      "sections": [
+        {
+          "title": "3.1 从线性分类器到 MLP：为什么需要隐藏层",
+          "chars": 6626
+        },
+        {
+          "title": "3.2 激活函数：给神经网络加入非线性",
+          "chars": 12668
+        },
+        {
+          "title": "3.3 Softmax 与 Cross Entropy：从 logits 到分类损失",
+          "chars": 11865
+        },
+        {
+          "title": "3.4 线性层的前向传播与反向传播",
+          "chars": 9924
+        },
+        {
+          "title": "3.5 用 NumPy 搭建完整 MLP",
+          "chars": 7158
+        },
+        {
+          "title": "3.6 用 NumPy 在 MNIST 上训练 MLP",
+          "chars": 8665
+        },
+        {
+          "title": "3.7 反向传播检查：用数值梯度验证手写 backward",
+          "chars": 9872
+        },
+        {
+          "title": "3.8 用 PyTorch nn.Module 重新实现 MLP",
+          "chars": 10175
+        },
+        {
+          "title": "3.9 Chapter 3 练习题：多层感知机",
+          "chars": 2397
+        }
+      ],
+      "source": "sources/ch03.md",
+      "digest": "sources/ch03.digest.md"
+    },
+    {
+      "id": "04",
+      "title": "第 4 章 优化算法",
+      "folder": "ch4-optimization-algorithms",
+      "chars": 98042,
+      "sections": [
+        {
+          "title": "4.1 从梯度下降到 SGD",
+          "chars": 12265
+        },
+        {
+          "title": "4.2 Momentum 与 Nesterov Momentum",
+          "chars": 10243
+        },
+        {
+          "title": "4.3 Adagrad：自适应学习率的起点",
+          "chars": 8865
+        },
+        {
+          "title": "4.4 RMSprop 与 Adadelta：修正学习率衰减",
+          "chars": 12778
+        },
+        {
+          "title": "4.5 Adam：Momentum 与 RMSprop 的结合",
+          "chars": 10170
+        },
+        {
+          "title": "4.6 AdamW：解耦权重衰减",
+          "chars": 10600
+        },
+        {
+          "title": "4.7 Muon：矩阵参数的正交化更新",
+          "chars": 8906
+        },
+        {
+          "title": "4.8 优化器地图：不同优化算法该在什么时候使用",
+          "chars": 8106
+        },
+        {
+          "title": "4.9 学习率调度器：让学习率随训练过程变化",
+          "chars": 12826
+        },
+        {
+          "title": "4.10 Chapter 4 练习题：优化算法",
+          "chars": 2983
+        }
+      ],
+      "source": "sources/ch04.md",
+      "digest": "sources/ch04.digest.md"
+    },
+    {
+      "id": "05",
+      "title": "第 5 章 卷积神经网络",
+      "folder": "ch5-convolutional-neural-network",
+      "chars": 73068,
+      "sections": [
+        {
+          "title": "5.1 从 MLP 到 CNN：为什么图像需要卷积",
+          "chars": 8801
+        },
+        {
+          "title": "5.2 卷积层的计算：Kernel、Padding、Stride 与通道",
+          "chars": 12364
+        },
+        {
+          "title": "5.3 从零实现 Conv2d：从滑动窗口到 PyTorch 模块",
+          "chars": 17315
+        },
+        {
+          "title": "5.4 池化与下采样：Max Pooling，Avg Pooling 和 Adaptive Pooling",
+          "chars": 12281
+        },
+        {
+          "title": "5.5 搭建一个简单 CNN：从特征提取到图像分类",
+          "chars": 10252
+        },
+        {
+          "title": "5.6 LeNet：卷积、池化与全连接的早期模板",
+          "chars": 7342
+        },
+        {
+          "title": "5.7 Chapter 5 练习题：卷积神经网络",
+          "chars": 4446
+        }
+      ],
+      "source": "sources/ch05.md",
+      "digest": "sources/ch05.digest.md"
+    },
+    {
+      "id": "06",
+      "title": "第 6 章 正则化与归一化",
+      "folder": "ch6-regularization-and-normalization",
+      "chars": 108970,
+      "sections": [
+        {
+          "title": "6.1 为什么深层网络需要正则化与归一化",
+          "chars": 6637
+        },
+        {
+          "title": "6.2 Dropout：通过随机失活减少过拟合",
+          "chars": 11656
+        },
+        {
+          "title": "6.3 BatchNorm：利用 batch 统计量稳定训练",
+          "chars": 21099
+        },
+        {
+          "title": "6.4 LayerNorm：在单个样本内部归一化特征",
+          "chars": 14808
+        },
+        {
+          "title": "6.5 InstanceNorm：对样本的每个通道进行归一化",
+          "chars": 13356
+        },
+        {
+          "title": "6.6 GroupNorm：在通道组内归一化特征",
+          "chars": 13628
+        },
+        {
+          "title": "6.7 RMSNorm：不做均值中心化的特征尺度归一化",
+          "chars": 10928
+        },
+        {
+          "title": "6.8 归一化方法的统一视角：统计量到底在哪些维度上计算",
+          "chars": 11605
+        },
+        {
+          "title": "6.9 Chapter 6 练习题：正则化与归一化",
+          "chars": 4959
+        }
+      ],
+      "source": "sources/ch06.md",
+      "digest": "sources/ch06.digest.md"
+    },
+    {
+      "id": "07",
+      "title": "第 9 章 Attention 与 Transformer",
+      "folder": "ch9-attention-and-transformer",
+      "chars": 133067,
+      "sections": [
+        {
+          "title": "9.1 Bahdanau Attention：从信息压缩到动态检索",
+          "chars": 5997
+        },
+        {
+          "title": "9.2 Cross-Attention：一个序列查询另一个序列",
+          "chars": 11717
+        },
+        {
+          "title": "9.3 Self-Attention：序列内部的信息交互",
+          "chars": 8462
+        },
+        {
+          "title": "9.4 Multi-Head Attention：从单一视角到多重视角",
+          "chars": 10772
+        },
+        {
+          "title": "9.5 Positional Encoding：给 Attention 补上位置信息",
+          "chars": 7797
+        },
+        {
+          "title": "9.6 Transformer Encoder：把 Self-Attention 堆起来",
+          "chars": 12089
+        },
+        {
+          "title": "9.7 Transformer Decoder：Masked Self-Attention 与 Cross-Attention",
+          "chars": 14338
+        },
+        {
+          "title": "9.8 Encoder-Decoder Transformer：把 Encoder 和 Decoder 连接起来",
+          "chars": 16784
+        },
+        {
+          "title": "9.9 KV Cache：为什么推理时不用重复算过去",
+          "chars": 10437
+        },
+        {
+          "title": "9.10 Transformer 的三种不同架构：理解、生成与输入输出转换",
+          "chars": 9054
+        },
+        {
+          "title": "9.11 Hugging Face Transformers API：从结构到调用",
+          "chars": 21185
+        },
+        {
+          "title": "9.12 Chapter 9 练习题：Attention 与 Transformer",
+          "chars": 3875
+        }
+      ],
+      "source": "sources/ch07.md",
+      "digest": "sources/ch07.digest.md"
+    },
+    {
+      "id": "08",
+      "title": "第 10 章 高效 Attention：从 IO 瓶颈到 FlashAttention",
+      "folder": "ch10-efficient-attention",
+      "chars": 15671,
+      "sections": [
+        {
+          "title": "10.1 为什么 Attention 是 IO-Bound",
+          "chars": 5672
+        },
+        {
+          "title": "10.2 FlashAttention v1：消除 Attention 的 IO 瓶颈",
+          "chars": 9915
+        }
+      ],
+      "source": "sources/ch08.md",
+      "digest": "sources/ch08.digest.md"
+    },
+    {
+      "id": "09",
+      "title": "第 11 章 从零实现 GPT-2",
+      "folder": "ch11-gpt2-from-scratch",
+      "chars": 89257,
+      "sections": [
+        {
+          "title": "11.1 语言模型在预测什么：Next-Token Prediction",
+          "chars": 7310
+        },
+        {
+          "title": "11.2 MiniGPT：从 Causal GPT Block 到语言模型",
+          "chars": 14905
+        },
+        {
+          "title": "11.3 Tokenizer：字符、BPE 与词表",
+          "chars": 18992
+        },
+        {
+          "title": "11.4 Embedding、LM Head 与 Weight Tying",
+          "chars": 13002
+        },
+        {
+          "title": "11.5 在 TinyStories 上训练 MiniGPT",
+          "chars": 14042
+        },
+        {
+          "title": "11.6 从训练到生成：Temperature、Top-k、Top-p",
+          "chars": 9606
+        },
+        {
+          "title": "11.7 GPT-2：从 MiniGPT 到预训练语言模型",
+          "chars": 7134
+        },
+        {
+          "title": "11.8 Chapter 11 练习题：从零实现 GPT-2",
+          "chars": 3953
+        }
+      ],
+      "source": "sources/ch09.md",
+      "digest": "sources/ch09.digest.md"
+    },
+    {
+      "id": "10",
+      "title": "第 12 章 大模型训练工程",
+      "folder": "ch12-llm-training-engineering",
+      "chars": 157857,
+      "sections": [
+        {
+          "title": "12.1 LLM 训练显存账本：参数、激活与状态",
+          "chars": 19462
+        },
+        {
+          "title": "12.2 FLOPs、Memory 与 Arithmetic Intensity：为什么不是只看计算量",
+          "chars": 10420
+        },
+        {
+          "title": "12.3 Profiling：怎么知道代码慢在哪里",
+          "chars": 11709
+        },
+        {
+          "title": "12.4 Mixed Precision：FP32、FP16、BF16 与 Loss Scaling",
+          "chars": 15913
+        },
+        {
+          "title": "12.5 Gradient Accumulation：显存不够时如何模拟大 Batch",
+          "chars": 11272
+        },
+        {
+          "title": "12.6 Activation Checkpointing：用重计算换显存",
+          "chars": 13748
+        },
+        {
+          "title": "12.7 现代 Attention API 与 Hugging Face Kernels",
+          "chars": 14883
+        },
+        {
+          "title": "12.8 Triton 入门：什么时候需要自己写 Kernel",
+          "chars": 13869
+        },
+        {
+          "title": "12.9 分布式训练入门：DDP、ZeRO 与 FSDP 的直觉",
+          "chars": 20788
+        },
+        {
+          "title": "12.10 大模型 Checkpoint：模型、优化器与分布式状态如何恢复",
+          "chars": 20293
+        },
+        {
+          "title": "12.11 Chapter 12 练习题：LLM 训练工程",
+          "chars": 5022
+        }
+      ],
+      "source": "sources/ch10.md",
+      "digest": "sources/ch10.digest.md"
+    },
+    {
+      "id": "11",
+      "title": "第 16 章 LLM 推理基础",
+      "folder": "ch16-llm-inference",
+      "chars": 8499,
+      "sections": [
+        {
+          "title": "16.1 从 generate() 到 Inference Engine：为什么大模型推理需要一个系统",
+          "chars": 8443
+        }
+      ],
+      "source": "sources/ch11.md",
+      "digest": "sources/ch11.digest.md"
+    },
+    {
+      "id": "12",
+      "title": "第 18 章 vLLM 入门",
+      "folder": "ch18-vllm-introduction",
+      "chars": 11458,
+      "sections": [
+        {
+          "title": "18.1 从 generate() 到 vLLM：为什么推理需要一个 Engine",
+          "chars": 11412
+        }
+      ],
+      "source": "sources/ch12.md",
+      "digest": "sources/ch12.digest.md"
+    }
+  ]
+}

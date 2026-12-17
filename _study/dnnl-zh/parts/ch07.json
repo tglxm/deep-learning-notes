@@ -1,0 +1,50 @@
+{
+  "id": "07",
+  "title": "第 9 章 Attention 与 Transformer",
+  "category": "Transformer",
+  "summary": "从 seq2seq 的信息瓶颈出发：把整句压成一个固定向量不够用，于是 Bahdanau attention 让解码器每步重新决定“看哪里”，形成软对齐。把这件事矩阵化就得到 Q/K/V 的 cross-attention，除以 √d_k 控制点击的方差；当三个矩阵都来自同一序列时变成 self-attention，每个 token 依据上下文重写自己的表示。单头只能看一种关系，多头把 d_model 切成若干子空间并行匹配再拼接投影。self-attention 本身无序，需要位置编码；堆叠 MHA + FFN + 残差 + LayerNorm 得到 encoder block，把 self-attention 换成 causal mask 再加 cross-attention 得到 decoder。最后串起 teacher forcing、自回归生成、KV cache，并比较 encoder-only / decoder-only / encoder-decoder 三种架构，对接 Hugging Face API。",
+  "key_points": [
+    "注意力解决的是信息瓶颈：不再压缩成一个向量，而是按需检索。",
+    "Q 提出需求、K 参与匹配、V 提供内容，缩放因子 √d_k 防止点积过大压死 softmax。",
+    "self-attention 让序列内部全连接，但本身没有顺序感，必须加位置编码。",
+    "多头不是简单加参数，而是把表示空间切分，学到多种匹配模式。",
+    "encoder 是双向理解，decoder 用 causal mask 禁止偷看未来，并用 cross-attention 读源序列。",
+    "KV cache 缓存过去 token 的 K、V：推理更快，但显存随序列长度线性增长。",
+    "decoder-only 通过 next-token prediction 统一了理解与生成，成为当代 LLM 的主流。"
+  ],
+  "quotes": [
+    "当前时刻需要什么信息，就用当前状态去输入序列里查找什么信息。"
+  ],
+  "practice": "读任何 Transformer 代码先定位三件事：mask 怎么构造、norm 放在残差前还是后、KV cache 在第几步被更新。",
+  "quiz": [
+    {
+      "type": "choice",
+      "q": "scaled dot-product attention 里除以 √d_k 的原因是？",
+      "options": [
+        "让注意力权重之和为 1",
+        "防止点积随维度增大而方差过大，导致 softmax 过于尖锐",
+        "减少参数量",
+        "保证输出与输入同分布"
+      ],
+      "answer": 1,
+      "explain": "若 q、k 各维独立且方差为 1，点积方差约为 d_k；不缩放会让 softmax 进入饱和区，梯度接近 0。"
+    },
+    {
+      "type": "choice",
+      "q": "KV cache 只缓存 K 和 V、不缓存 Q，主要原因是？",
+      "options": [
+        "Q 的数值太大不便存储",
+        "历史 token 的 K、V 在后续步骤中不变，而当前步只需要新 token 的 Q",
+        "Q 需要重新训练",
+        "缓存 Q 会破坏 causal mask"
+      ],
+      "answer": 1,
+      "explain": "每步只新增一个 token，它的 K、V 追加进缓存即可；查询由当前 token 的 Q 完成，历史 Q 不再需要。"
+    },
+    {
+      "type": "reveal",
+      "q": "decoder 的 self-attention 为什么必须加 causal mask？",
+      "a": "自回归生成时第 t 个位置只能看到 y_{<t}；如果不屏蔽未来位置，训练时模型会直接抄到答案，推理时又拿不到未来 token，训练与推理不一致。"
+    }
+  ]
+}

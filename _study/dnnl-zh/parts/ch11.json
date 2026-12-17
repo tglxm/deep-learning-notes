@@ -1,0 +1,37 @@
+{
+  "id": "11",
+  "title": "第 16 章 LLM 推理基础",
+  "category": "推理系统",
+  "summary": "把视角从 model.generate() 抬到推理引擎：一次 request 不是一次 forward，而是跨越 prefill 与多轮 decode、在整个生命周期里带着 token、采样参数和 KV cache 的状态机。线上面对的是动态 workload——prompt 长短不一、生成长度未知、请求不断到达与结束，因此这是 stateful serving 而非无状态函数调用。于是系统必须回答几个问题：GPU 一次执行的是一个 batch 而不是一个 request；由 scheduler 决定这一轮哪些请求的哪些 token 进入计算、如何拼 batch 并分配 KV cache；由 model runner 把执行计划变成真正的 forward。引擎本身就是一个永不停止的循环：收请求、调度、执行、回收、返回。",
+  "key_points": [
+    "request 生命周期跨多次 forward，状态（token、采样参数、KV cache）要持续维护。",
+    "线上是动态 workload，长度分布未知，调度必须在线进行。",
+    "GPU 的并行单位是 batch，不是 request，请求拼批才能跑满算力。",
+    "scheduler 决定这一轮跑谁、跑多少 token、抢占谁，是引擎性能的核心。",
+    "model runner 负责把调度计划落成 attention 所需的元数据与 GPU kernel 调用。",
+    "推理引擎是一个常驻循环，而不是一次函数调用。"
+  ],
+  "quotes": [
+    "LLM inference 并不是简单的 stateless function call，而是一种需要持续维护 request state 的 stateful serving。"
+  ],
+  "practice": "分析推理性能时，把指标拆成 prefill（算力密集）与 decode（访存密集）两段，再分别看 batch 组成与 KV cache 占用。",
+  "quiz": [
+    {
+      "type": "choice",
+      "q": "为什么说 LLM 在线推理是 stateful serving？",
+      "options": [
+        "因为模型参数会在请求间改变",
+        "因为每个请求在生成过程中要持续保存 token、采样参数与 KV cache 等状态",
+        "因为服务器需要保存用户账号",
+        "因为 prefill 只能执行一次"
+      ],
+      "answer": 1,
+      "explain": "一次请求跨越几十上百次 forward，状态必须随请求存活，并在结束后释放。"
+    },
+    {
+      "type": "reveal",
+      "q": "为什么推理引擎需要 scheduler，而不是来一个请求就跑一次 forward？",
+      "a": "GPU 的执行单位是 batch，单请求 forward 会严重浪费算力；scheduler 把多个请求的 token 拼成一批，并在显存与延迟之间权衡抢占与排队。"
+    }
+  ]
+}

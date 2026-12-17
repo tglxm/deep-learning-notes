@@ -1,0 +1,50 @@
+{
+  "id": "04",
+  "title": "第 4 章 优化算法",
+  "category": "训练优化",
+  "summary": "沿着一条清晰的演化主线讲清“参数到底怎么更新”：从批量/随机/mini-batch SGD 与 weight decay，到用惯性抑制震荡的 Momentum 与提前看一步的 Nesterov；从按历史梯度平方缩放步长的 Adagrad，到改用滑动平均的 RMSprop 与几乎不要学习率的 Adadelta；再把一阶矩与二阶矩合成 Adam，并解释 bias correction 的必要性；接着说明 L2 与 weight decay 在 Adam 中不再等价，于是有解耦衰减的 AdamW；最后介绍对矩阵更新做正交化的 Muon。收尾给出优化器选型地图与学习率调度（Step、Exponential、Cosine、Plateau、Warmup、OneCycle、Lambda）。",
+  "key_points": [
+    "优化器只回答“给定梯度和学习率如何更新”，mini-batch SGD 是这一切的基线。",
+    "Momentum 累积方向、抵消震荡；Nesterov 先在前方位置取梯度再做修正。",
+    "Adagrad 累积全部历史平方梯度会导致有效学习率单调衰减，RMSprop 用滑动平均修正。",
+    "Adam = 一阶矩定方向 + 二阶矩定尺度 + bias correction 修早期偏差。",
+    "AdamW 把 weight decay 从梯度里拿出来单独衰减，避免被自适应缩放重新加权。",
+    "Muon 针对二维权重矩阵做正交化更新，用 Newton-Schulz 迭代代替昂贵的 SVD。",
+    "学习率调度属于“训练阶段决定步长”，与优化器的更新公式正交。"
+  ],
+  "quotes": [
+    "从实践角度看，优化器不是越新越好，也不是越快越好。"
+  ],
+  "practice": "新项目先用 AdamW + warmup + cosine 作为默认；只有在复现经典视觉模型或显存吃紧时，才考虑 SGD+Momentum 或 Adafactor。",
+  "quiz": [
+    {
+      "type": "choice",
+      "q": "Adam 中 bias correction 的作用是？",
+      "options": [
+        "防止梯度爆炸",
+        "修正一阶矩、二阶矩从 0 初始化导致的早期估计偏小",
+        "让 weight decay 与 L2 等价",
+        "把学习率从常数变成余弦衰减"
+      ],
+      "answer": 1,
+      "explain": "m、v 从 0 开始，早期估计偏向 0，除以 1−β^t 才无偏；这也是 Adam 前期步长较稳的原因。"
+    },
+    {
+      "type": "choice",
+      "q": "AdamW 与 Adam（带 L2 正则）的关键差别是？",
+      "options": [
+        "AdamW 不使用二阶矩",
+        "AdamW 的学习率固定不变",
+        "AdamW 的衰减项不进入梯度，从而不被自适应缩放重新加权",
+        "AdamW 只能用于 Transformer"
+      ],
+      "answer": 2,
+      "explain": "在 SGD 中 L2 与 weight decay 等价；在 Adam 中 L2 会被 m、v 缩放，因此需要解耦。"
+    },
+    {
+      "type": "reveal",
+      "q": "为什么 Adagrad 训练到后期参数几乎不动？",
+      "a": "它的分母用历史梯度平方的累计和，只增不减，有效学习率持续变小；RMSprop 把累计换成指数滑动平均，旧梯度影响会衰减。"
+    }
+  ]
+}
